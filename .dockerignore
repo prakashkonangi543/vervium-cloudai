@@ -1,0 +1,54 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info
+dist
+build
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+*.md
+!README.md
+
+# Logs
+*.log
+app.log
+
+# PID files
+*.pid
+
+# Deployment scripts
+deploy-to-ec2.sh
+create-ami.sh
+launch-from-ami.sh
+launch-multiple-instances.sh
+
+# AWS specific
+*.pem
+ami-info.txt
+instance-*.txt
+deployment-*.txt
+
+# Render specific
+Procfile

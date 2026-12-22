@@ -49,6 +49,40 @@ python app.py
 http://localhost:5000
 ```
 
+## Run Locally with Docker
+
+### Prerequisites
+
+- Docker Desktop or Docker Engine with the `docker` CLI
+
+Build the image from the project root:
+
+```bash
+docker build -t vervium-cloudai .
+```
+
+Run the container and publish port 5000 on your machine:
+
+```bash
+docker run --rm --name vervium-cloudai -p 5000:5000 vervium-cloudai
+```
+
+Open `http://localhost:5000`. Check the health endpoint with:
+
+```bash
+curl http://localhost:5000/api/health
+```
+
+To stop the app, press `Ctrl+C` in the terminal running the container. The
+container uses Gunicorn, runs as a non-root user, and includes a Docker health
+check for `/api/health`. To pass configuration, set environment variables when
+starting it, for example:
+
+```bash
+docker run --rm --name vervium-cloudai -p 5000:5000 \
+  -e SECRET_KEY='replace-with-a-long-random-value' vervium-cloudai
+```
+
 ## API Endpoints
 
 ### Health Check
