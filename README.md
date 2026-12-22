@@ -1,6 +1,6 @@
 # Vervium CloudAI Application
 
-A cloud-native AI application built with Flask and deployed on Render PaaS platform.
+A cloud-native AI application built with Flask, deployable on multiple platforms: Render (PaaS), AWS EC2, Docker, and Kubernetes.
 
 ## Features
 
@@ -14,8 +14,10 @@ A cloud-native AI application built with Flask and deployed on Render PaaS platf
 
 - **Backend**: Flask (Python)
 - **Web Server**: Gunicorn
-- **Platform**: Render (PaaS)
+- **Platforms**: Render (PaaS), AWS EC2, Docker, Kubernetes
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript
+- **Container**: Docker with multi-stage builds
+- **Orchestration**: Kubernetes with auto-scaling
 
 ## Local Development
 
@@ -49,39 +51,61 @@ python app.py
 http://localhost:5000
 ```
 
-## Run Locally with Docker
+## Deployment Options
 
-### Prerequisites
+### 🐳 Docker (Port 8080)
 
-- Docker Desktop or Docker Engine with the `docker` CLI
-
-Build the image from the project root:
+Build and run with Docker:
 
 ```bash
-docker build -t vervium-cloudai .
+# Build image
+docker build -t vervium-cloudai:latest .
+
+# Run container
+docker run -d --name vervium-cloudai -p 8080:8080 vervium-cloudai:latest
+
+# Test
+curl http://localhost:8080/api/health
 ```
 
-Run the container and publish port 5000 on your machine:
+**Documentation**: [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md), [DOCKER_QUICK_START.md](DOCKER_QUICK_START.md)
+
+### ☸️ Kubernetes (Local Cluster)
+
+Deploy to local Kubernetes (Docker Desktop or Minikube):
 
 ```bash
-docker run --rm --name vervium-cloudai -p 5000:5000 vervium-cloudai
+# Automated deployment
+./deploy-k8s.sh
+
+# Or manual
+kubectl apply -f k8s/
+kubectl wait --for=condition=available --timeout=300s deployment/vervium-cloudai
+
+# Access (Docker Desktop)
+curl http://localhost:30080/api/health
+
+# Access (Minikube)
+minikube service vervium-cloudai-service
 ```
 
-Open `http://localhost:5000`. Check the health endpoint with:
+**Documentation**: [KUBERNETES_README.md](KUBERNETES_README.md), [KUBERNETES_QUICK_START.md](KUBERNETES_QUICK_START.md), [KUBERNETES_SETUP.md](KUBERNETES_SETUP.md)
+
+### ☁️ AWS EC2
+
+**Live Deployment**: http://32.236.225.110:5000
+
+Deploy to AWS EC2 instance:
 
 ```bash
-curl http://localhost:5000/api/health
+./deploy-to-ec2.sh
 ```
 
-To stop the app, press `Ctrl+C` in the terminal running the container. The
-container uses Gunicorn, runs as a non-root user, and includes a Docker health
-check for `/api/health`. To pass configuration, set environment variables when
-starting it, for example:
+**Documentation**: [AWS_DEPLOYMENT_SUCCESS.md](AWS_DEPLOYMENT_SUCCESS.md)
 
-```bash
-docker run --rm --name vervium-cloudai -p 5000:5000 \
-  -e SECRET_KEY='replace-with-a-long-random-value' vervium-cloudai
-```
+### 🌐 Render (PaaS)
+
+See [Deploying to Render](#deploying-to-render) section below.
 
 ## API Endpoints
 
@@ -184,14 +208,31 @@ curl https://your-app-name.onrender.com/api/health
 
 ```
 .
-├── app.py                 # Main Flask application
-├── requirements.txt       # Python dependencies
-├── Procfile              # Process file for Render
-├── runtime.txt           # Python version specification
+├── app.py                      # Main Flask application
+├── requirements.txt            # Python dependencies
+├── Dockerfile                  # Docker configuration (port 8080)
+├── docker-compose.yml          # Docker Compose setup
+├── Procfile                    # Process file for Render
+├── runtime.txt                 # Python version specification
 ├── templates/
-│   └── index.html        # Frontend UI
-├── .gitignore           # Git ignore rules
-└── README.md            # This file
+│   └── index.html             # Frontend UI
+├── k8s/                       # Kubernetes manifests
+│   ├── deployment.yaml        # K8s deployment (3 replicas)
+│   ├── service.yaml           # NodePort service (30080)
+│   ├── configmap.yaml         # Configuration
+│   ├── secret.yaml            # Secrets
+│   ├── ingress.yaml           # Ingress (optional)
+│   └── hpa.yaml               # Auto-scaling (optional)
+├── deploy-k8s.sh              # Automated K8s deployment
+├── cleanup-k8s.sh             # K8s cleanup script
+├── deploy-to-ec2.sh           # AWS EC2 deployment
+├── create-ami.sh              # AMI creation script
+├── KUBERNETES_README.md        # K8s overview
+├── KUBERNETES_QUICK_START.md  # K8s quick guide
+├── KUBERNETES_SETUP.md        # K8s setup guide
+├── DOCKER_DEPLOYMENT.md       # Docker full guide
+├── AWS_DEPLOYMENT_SUCCESS.md  # AWS deployment info
+└── README.md                  # This file
 ```
 
 ## Production Considerations
@@ -237,12 +278,47 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 This project is open source and available under the MIT License.
 
+## Documentation Index
+
+### Quick Start Guides
+- **[START_HERE.md](START_HERE.md)** - Complete project overview
+- **[QUICK_START.md](QUICK_START.md)** - Get started in 5 minutes
+- **[DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md)** - Deployment checklist
+
+### Docker
+- **[DOCKER_QUICK_START.md](DOCKER_QUICK_START.md)** - Docker in 3 steps
+- **[DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md)** - Complete Docker guide
+- **[DOCKER_PORT_8080.md](DOCKER_PORT_8080.md)** - Port 8080 configuration
+- **[DOCKER_CLEANUP.md](DOCKER_CLEANUP.md)** - Cleanup instructions
+
+### Kubernetes
+- **[KUBERNETES_README.md](KUBERNETES_README.md)** - K8s overview
+- **[KUBERNETES_SETUP.md](KUBERNETES_SETUP.md)** - Setup Docker Desktop/Minikube
+- **[KUBERNETES_QUICK_START.md](KUBERNETES_QUICK_START.md)** - Deploy in 5 minutes
+- **[KUBERNETES_DEPLOYMENT.md](KUBERNETES_DEPLOYMENT.md)** - Complete reference
+
+### AWS
+- **[AWS_DEPLOYMENT_SUCCESS.md](AWS_DEPLOYMENT_SUCCESS.md)** - EC2 deployment
+- **[CREATE_AMI_GUIDE.md](CREATE_AMI_GUIDE.md)** - Create custom AMI
+- **[AMI_QUICK_START.md](AMI_QUICK_START.md)** - AMI quick guide
+
+### General
+- **[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)** - Complete deployment guide
+- **[PROJECT_SUMMARY.md](PROJECT_SUMMARY.md)** - Project summary
+- **[COMMANDS.md](COMMANDS.md)** - Useful commands
+
 ## Support
 
 For issues and questions:
-- Check Render documentation: [https://render.com/docs](https://render.com/docs)
+- Check project documentation above
+- Review Kubernetes docs: [https://kubernetes.io/docs/](https://kubernetes.io/docs/)
+- Check Docker docs: [https://docs.docker.com/](https://docs.docker.com/)
 - Review Flask documentation: [https://flask.palletsprojects.com](https://flask.palletsprojects.com)
+
+## GitHub Repository
+
+**Repository**: https://github.com/prakashkonangi543/vervium-cloudai
 
 ---
 
-Built with ❤️ using Flask and deployed on Render PaaS
+Built with ❤️ using Flask | Deployable on Render, AWS EC2, Docker, and Kubernetes
