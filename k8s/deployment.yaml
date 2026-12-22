@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vervium-cloudai
+  labels:
+    app: vervium-cloudai
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: vervium-cloudai
+  template:
+    metadata:
+      labels:
+        app: vervium-cloudai
+        version: v1
+    spec:
+      containers:
+      - name: vervium-cloudai
+        image: vervium-cloudai:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: PORT
+          value: "8080"
+        - name: FLASK_APP
+          value: "app.py"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vervium-cloudai-secret
+              key: secret-key
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3

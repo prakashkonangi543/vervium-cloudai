@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vervium-cloudai-config
+data:
+  app.conf: |
+    # Vervium CloudAI Configuration
+    APP_NAME=Vervium CloudAI
+    APP_VERSION=1.0.0
+    LOG_LEVEL=INFO

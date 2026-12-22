@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vervium-cloudai-service
+  labels:
+    app: vervium-cloudai
+spec:
+  type: NodePort
+  selector:
+    app: vervium-cloudai
+  ports:
+  - port: 8080
+    targetPort: 8080
+    nodePort: 30080
+    protocol: TCP
+    name: http
+  sessionAffinity: None
