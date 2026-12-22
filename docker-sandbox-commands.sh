@@ -33,7 +33,7 @@ echo ""
 echo "🚀 Step 3: Starting container..."
 docker run -d \
   --name vervium-cloudai \
-  -p 5000:5000 \
+  -p 8080:8080 \
   -e SECRET_KEY=docker-sandbox-secret-key \
   vervium-cloudai:latest
 
@@ -49,11 +49,11 @@ echo "🧪 Step 4: Testing application..."
 echo ""
 
 echo "Health Check:"
-curl -s http://localhost:5000/api/health | python3 -m json.tool
+curl -s http://localhost:8080/api/health | python3 -m json.tool
 echo ""
 
 echo "Text Analysis Test:"
-curl -s -X POST http://localhost:5000/api/analyze \
+curl -s -X POST http://localhost:8080/api/analyze \
   -H "Content-Type: application/json" \
   -d '{"text":"Running Vervium CloudAI in Docker!"}' | python3 -m json.tool
 echo ""
@@ -76,10 +76,10 @@ echo "View logs:"
 echo "  docker logs -f vervium-cloudai"
 echo ""
 echo "Test health:"
-echo "  curl http://localhost:5000/api/health"
+echo "  curl http://localhost:8080/api/health"
 echo ""
 echo "Test analysis:"
-echo "  curl -X POST http://localhost:5000/api/analyze \\"
+echo "  curl -X POST http://localhost:8080/api/analyze \\"
 echo "    -H 'Content-Type: application/json' \\"
 echo "    -d '{\"text\":\"Your text here\"}'"
 echo ""
