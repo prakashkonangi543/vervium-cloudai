@@ -1,0 +1,75 @@
+# Vervium CloudAI - Serverless Framework Configuration
+# Deploy Flask app to AWS Lambda
+
+service: vervium-cloudai
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 30
+  
+  environment:
+    FLASK_APP: app.py
+    SECRET_KEY: ${env:SECRET_KEY, 'dev-secret-key-change-in-production'}
+    PYTHONUNBUFFERED: 1
+  
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource: '*'
+
+functions:
+  app:
+    handler: wsgi_handler.handler
+    description: Vervium CloudAI Flask Application
+    events:
+      - http:
+          path: /
+          method: ANY
+          cors: true
+      - http:
+          path: /{proxy+}
+          method: ANY
+          cors: true
+
+plugins:
+  - serverless-python-requirements
+  - serverless-wsgi
+
+custom:
+  wsgi:
+    app: app.app
+    packRequirements: false
+  pythonRequirements:
+    dockerizePip: non-linux
+    zip: true
+    slim: true
+    strip: false
+    fileName: requirements.txt
+    pythonBin: python3
+    
+package:
+  patterns:
+    - '!.git/**'
+    - '!.gitignore'
+    - '!.DS_Store'
+    - '!node_modules/**'
+    - '!venv/**'
+    - '!.venv/**'
+    - '!__pycache__/**'
+    - '!*.pyc'
+    - '!.pytest_cache/**'
+    - '!tests/**'
+    - '!*.md'
+    - '!Dockerfile'
+    - '!docker-compose.yml'
+    - '!k8s/**'
+    - '!.dockerignore'
